@@ -10,7 +10,10 @@ entities:
       category: Category
       price: Money
       status: { type: enum, required: true, values: [Draft, Active, Discontinued], default: Draft }
-    rowFilter: VisibleProducts
+    rowFilter:
+      where:
+        status: Active
+      staff: [CatalogueManager, Warehouse, Support, Admin]
   Stock:
     fields:
       product: Product
@@ -29,9 +32,6 @@ entities:
       quantity: { type: int, required: true, min: -1000000 }
       at: datetime
 contracts:
-  VisibleProducts:
-    kind: rowFilter
-    entity: Product
   ValidStock:
     kind: rule
     input: Stock

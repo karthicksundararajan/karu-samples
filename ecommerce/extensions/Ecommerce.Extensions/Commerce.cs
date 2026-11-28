@@ -13,7 +13,6 @@ internal static class Commerce
     /// <summary>The one row of a by-id or by-key query; no row is a refusal.</summary>
     public static T One<T>(IReadOnlyList<T> rows) => rows.Count == 0 ? throw new HandlerDataException("The related record does not exist.") : rows.Single();
     public static string Id(long id) => id.ToString(CultureInfo.InvariantCulture);
-    public static bool Staff(RowFilterContext context) => context.Roles.Overlaps(["CatalogueManager", "Warehouse", "Support", "Admin", "System"]);
     /// <summary>A business refusal from inside a helper; the invoker returns it as a handler error and the write rolls back.</summary>
     public static HandlerDataException Refuse(string message) => new(message);
     public static bool Is(EntityRecord input, string command) => input.Entity.EndsWith("." + command, StringComparison.Ordinal);
@@ -178,12 +177,6 @@ internal static class Orders
 // ---------------------------------------------------------------------------------------------------------------------
 // Catalogue
 // ---------------------------------------------------------------------------------------------------------------------
-
-[KaruContract("Catalogue.VisibleProducts")]
-public sealed class VisibleProducts : RowFilter
-{
-    public override Condition? Filter(RowFilterContext context) => Commerce.Staff(context) ? null : Condition.Eq("status", "Active");
-}
 
 [KaruContract("Catalogue.InitializeStock")]
 public sealed class InitializeStock : EventSubscriber
